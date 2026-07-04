@@ -1,0 +1,22 @@
+[project]
+name = "linkedin_agent"
+version = "0.1.0"
+description = "A CrewAI agent that researches a topic and YouTube video, then writes a LinkedIn post."
+authors = [{ name = "Aashish", email = "aashish@example.com" }]
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "python-dotenv>=1.0.0",
+    "crewai-tools>=1.15.1",
+    "crewai[tools]>=1.15.1,<2.0.0",
+]
+
+[project.scripts]
+linkedin_agent = "linkedin_agent.main:run"
+run_crew = "linkedin_agent.main:run"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.crewai]
+type = "crew"
