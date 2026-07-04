@@ -1,6 +1,6 @@
 # LinkedIn Agent
 
-A CrewAI project that researches a topic, analyzes a YouTube video, and drafts a ready-to-publish LinkedIn post in your writing style.
+A CrewAI project that researches a topic, analyzes a YouTube video, drafts a ready-to-publish LinkedIn post in your writing style, and generates a matching image with DALL-E.
 
 ## What It Does
 
@@ -9,6 +9,7 @@ A CrewAI project that researches a topic, analyzes a YouTube video, and drafts a
 - Uses local knowledge samples from `knowledge/`.
 - Uses writing rules from `skills/linkedin-writing/`.
 - Writes the final draft to `linkedin_post.md`.
+- Writes the generated image report to `linkedin_post_image.md`.
 
 ## Requirements
 
@@ -42,7 +43,7 @@ The app asks for:
 - LinkedIn post topic
 - YouTube video URL
 
-After the crew finishes, the final post is printed in the terminal and written to `linkedin_post.md`.
+After the crew finishes, the final post is written to `linkedin_post.md`, and the image URL/report is written to `linkedin_post_image.md`.
 
 ## Project Structure
 

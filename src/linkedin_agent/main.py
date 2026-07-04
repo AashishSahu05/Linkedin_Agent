@@ -4,7 +4,7 @@ from pathlib import Path
 from crewai import Agent, Crew, Process, Task
 from crewai.knowledge.knowledge_config import KnowledgeConfig
 from crewai.knowledge.source.text_file_knowledge_source import TextFileKnowledgeSource
-from crewai_tools import SerperDevTool, YoutubeVideoSearchTool
+from crewai_tools import DallETool, SerperDevTool, YoutubeVideoSearchTool
 from dotenv import load_dotenv
 
 
@@ -25,6 +25,7 @@ SERPER_API_KEY = os.getenv("SERPER_API_KEY")
 
 youtube_video_search_tool = YoutubeVideoSearchTool()
 web_researcher_tool = SerperDevTool()
+image_creator_tool = DallETool(model="dall-e-3", size="1024x1024", quality="standard")
 linkedin_knowledge_sources = (
     [TextFileKnowledgeSource(file_paths=knowledge_files)]
     if knowledge_files
@@ -68,6 +69,17 @@ linkedin_post_writer = Agent(
     knowledge_sources=linkedin_knowledge_sources,
     knowledge_config=KnowledgeConfig(results_limit=5, score_threshold=0.35),
     verbose=True,
+)
+
+image_creator = Agent(
+    role="LinkedIn Post Image Creator",
+    goal="Create a visually striking image that complements the LinkedIn post about {topic}",
+    backstory="""You are a creative director who specializes in social media visuals.
+    You create clean, modern, professional images that make people stop scrolling
+    and reinforce the core idea of the post without adding text to the image.""",
+    tools=[image_creator_tool],
+    verbose=True,
+    allow_delegation=False,
 )
 
 
@@ -132,10 +144,41 @@ linkedin_post_writing_task = Task(
     verbose=True,
 )
 
+image_creation_task = Task(
+    max_retries=0,
+    description="""Create a visual for the LinkedIn post about '{topic}'.
+
+    Use the final LinkedIn post as context and generate an image that:
+    - Visually represents the core theme of the post
+    - Looks professional and suitable for LinkedIn
+    - Is eye-catching enough to stop someone from scrolling
+    - Does not contain text, letters, logos, or words inside the image
+    - Uses a clean, modern aesthetic
+
+    First write a detailed DALL-E prompt, then use the Dall-E tool to create the image.""",
+    expected_output="""A short image generation report that includes the generated image URL
+    and the DALL-E prompt or revised prompt used to create it.""",
+    agent=image_creator,
+    context=[linkedin_post_writing_task],
+    output_file="linkedin_post_image.md",
+    human_input=False,
+    verbose=True,
+)
+
 
 crew = Crew(
-    agents=[web_researcher, youtube_video_researcher, linkedin_post_writer],
-    tasks=[web_researcher_task, youtube_search_task, linkedin_post_writing_task],
+    agents=[
+        web_researcher,
+        youtube_video_researcher,
+        linkedin_post_writer,
+        image_creator,
+    ],
+    tasks=[
+        web_researcher_task,
+        youtube_search_task,
+        linkedin_post_writing_task,
+        image_creation_task,
+    ],
     process=Process.sequential,
 )
 

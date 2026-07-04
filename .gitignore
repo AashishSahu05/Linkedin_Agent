@@ -4,6 +4,7 @@
 __pycache__/
 .DS_Store
 linkedin_post.md
+linkedin_post_image.md
 *.log
 .idea/
 *.iml
